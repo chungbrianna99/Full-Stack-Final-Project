@@ -10,6 +10,18 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import './App.css'
 
 const API_BASE = 'https://kitsu.io/api/edge'
@@ -42,6 +54,58 @@ function formatDate(iso) {
   if (iso == null || iso === '') return null
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { dateStyle: 'medium' })
+}
+
+const CHART_TOOLTIP_PROPS = {
+  contentStyle: {
+    background: 'rgba(12, 10, 28, 0.96)',
+    border: '1px solid rgba(255, 255, 255, 0.12)',
+    borderRadius: 10,
+    padding: '10px 12px',
+  },
+  labelStyle: { color: 'rgba(250, 245, 255, 0.92)' },
+  itemStyle: { color: '#22d3ee' },
+}
+
+const CHART_AXIS_TICK = {
+  fill: 'rgba(250, 245, 255, 0.45)',
+  fontSize: 11,
+}
+
+const STATUS_BAR_COLORS = {
+  finished: '#34d399',
+  current: '#60a5fa',
+  upcoming: '#fbbf24',
+  unreleased: '#a78bfa',
+  unknown: '#94a3b8',
+}
+
+function statusBarColor(status) {
+  return STATUS_BAR_COLORS[status] ?? '#f472b6'
+}
+
+function formatUsersAxis(v) {
+  if (typeof v !== 'number') return ''
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
+  if (v >= 10_000) return `${Math.round(v / 1000)}k`
+  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`
+  return String(Math.round(v))
+}
+
+function ChartScatterTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null
+  const row = payload[0].payload
+  return (
+    <div className="chart-tooltip chart-tooltip--scatter">
+      <p className="chart-tooltip__title">{row.title}</p>
+      <p className="chart-tooltip__line">
+        Rating: {row.stars} / 5
+      </p>
+      <p className="chart-tooltip__line">
+        List users: {row.users.toLocaleString()}
+      </p>
+    </div>
+  )
 }
 
 function IconDashboard() {
@@ -273,6 +337,46 @@ function Dashboard() {
     userCountMax: userCounts.length ? Math.max(...userCounts) : null,
   }
 
+  const statusMixData = useMemo(() => {
+    const counts = {}
+    for (const item of filteredAnime) {
+      const raw = item.attributes.status || 'unknown'
+      counts[raw] = (counts[raw] || 0) + 1
+    }
+    return Object.entries(counts)
+      .map(([status, count]) => ({
+        status,
+        label:
+          status === 'unknown'
+            ? 'Unknown'
+            : status.charAt(0).toUpperCase() + status.slice(1),
+        count,
+      }))
+      .sort((a, b) => b.count - a.count)
+  }, [filteredAnime])
+
+  const ratingVersusEngagement = useMemo(() => {
+    return filteredAnime
+      .map((item) => {
+        const a = item.attributes
+        const r = a.averageRating
+        if (r == null) return null
+        const stars = Number(r) / 20
+        if (Number.isNaN(stars)) return null
+        const uc = a.userCount
+        if (typeof uc !== 'number' || Number.isNaN(uc)) return null
+        const full =
+          a.canonicalTitle || a.titles?.en || a.titles?.en_jp || 'Untitled'
+        return {
+          id: item.id,
+          title: full.length > 42 ? `${full.slice(0, 42)}…` : full,
+          stars: Math.round(stars * 100) / 100,
+          users: uc,
+        }
+      })
+      .filter(Boolean)
+  }, [filteredAnime])
+
   function resetFilters() {
     setSearchQuery('')
     setCategoryFilter('all')
@@ -425,6 +529,148 @@ function Dashboard() {
           </div>
         </div>
       </section>
+
+      {!loading && !error && filteredAnime.length > 0 && (
+        <section
+          className="dashboard-charts"
+          id="dashboard-charts"
+          aria-label="Data visualizations"
+        >
+          <h2 className="dashboard-charts__heading">Stories in the data</h2>
+          <p className="dashboard-charts__lede">
+            Two views of the titles currently in your table — how production status
+            breaks down, and whether higher ratings align with bigger list activity.
+          </p>
+          <div className="dashboard-charts__grid">
+            <article className="glass chart-panel">
+              <div className="chart-panel__head">
+                <h3 className="chart-panel__title">Lifecycle mix</h3>
+                <p className="chart-panel__caption">
+                  Count of series by Kitsu status in your filtered set. Finished
+                  catalog giants often dominate the most-followed slice, while
+                  seasonal runs show up as &ldquo;current.&rdquo;
+                </p>
+              </div>
+              <div className="chart-panel__plot" role="img" aria-label="Bar chart of series count by status">
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart
+                    data={statusMixData}
+                    margin={{ top: 8, right: 12, left: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255,255,255,0.08)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="label"
+                      tick={CHART_AXIS_TICK}
+                      tickLine={false}
+                      axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={CHART_AXIS_TICK}
+                      tickLine={false}
+                      axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                      width={36}
+                    />
+                    <Tooltip
+                      {...CHART_TOOLTIP_PROPS}
+                      formatter={(value) => [`${value} series`, 'In view']}
+                      labelFormatter={(label) => `Status: ${label}`}
+                    />
+                    <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                      {statusMixData.map((entry) => (
+                        <Cell
+                          key={entry.status}
+                          fill={statusBarColor(entry.status)}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </article>
+
+            <article className="glass chart-panel">
+              <div className="chart-panel__head">
+                <h3 className="chart-panel__title">Rating vs. list buzz</h3>
+                <p className="chart-panel__caption">
+                  Each point is one series: horizontal axis is average star score,
+                  vertical axis is how many users added it to a list. A tight
+                  cluster suggests critics and crowds agree; outliers can be cult
+                  hits or controversial blockbusters.
+                </p>
+              </div>
+              {ratingVersusEngagement.length > 0 ? (
+                <div
+                  className="chart-panel__plot"
+                  role="img"
+                  aria-label="Scatter plot of star rating versus user list count"
+                >
+                  <ResponsiveContainer width="100%" height={280}>
+                    <ScatterChart margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="rgba(255,255,255,0.08)"
+                      />
+                      <XAxis
+                        type="number"
+                        dataKey="stars"
+                        name="Rating"
+                        domain={[0, 5]}
+                        tickCount={6}
+                        tick={CHART_AXIS_TICK}
+                        tickLine={false}
+                        axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                        label={{
+                          value: 'Avg. stars (out of 5)',
+                          position: 'bottom',
+                          offset: 0,
+                          fill: 'rgba(250, 245, 255, 0.4)',
+                          fontSize: 11,
+                        }}
+                      />
+                      <YAxis
+                        type="number"
+                        dataKey="users"
+                        name="Users"
+                        tickFormatter={formatUsersAxis}
+                        tick={CHART_AXIS_TICK}
+                        tickLine={false}
+                        axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                        width={44}
+                        label={{
+                          value: 'List users',
+                          angle: -90,
+                          position: 'insideLeft',
+                          fill: 'rgba(250, 245, 255, 0.4)',
+                          fontSize: 11,
+                        }}
+                      />
+                      <Tooltip
+                        cursor={{ strokeDasharray: '4 4' }}
+                        content={<ChartScatterTooltip />}
+                      />
+                      <Scatter
+                        data={ratingVersusEngagement}
+                        fill="#f472b6"
+                        fillOpacity={0.85}
+                      />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className="chart-panel__empty">
+                  No rows in view have both a community score and user count — widen
+                  your filters to plot this relationship.
+                </p>
+              )}
+            </article>
+          </div>
+        </section>
+      )}
 
       {loading && (
         <p className="main__status main__status--loading">Loading catalog…</p>
