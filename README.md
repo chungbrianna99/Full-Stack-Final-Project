@@ -1,10 +1,10 @@
-# Web Development Project 6 - *Name of App Here*
+# Web Development Project 6 - *Anime Dash*
 
-Submitted by: **Your Name Here**
+Submitted by: **Brianna Chung Z23744895**
 
-This web app: **insert description**
+This web app: **AnimeDash is an interactive data dashboard that fetches anime data from the Kitsu API and turns it into a searchable, filterable catalog. Users can explore titles on the dashboard, apply filters (title search, category, status, user-count range, and minimum rating), and click any item to navigate to a detail page with a unique URL that shows expanded information like synopsis, dates, metadata, and categories. The dashboard also includes multiple data visualizations (with controls to show/hide charts and switch between views) to highlight patterns in the dataset—such as how titles break down by status and how ratings relate to overall user activity.**
 
-Time spent: **X** hours spent in total
+Time spent: **2** hours spent in total
 
 ## Required Features
 
@@ -24,9 +24,9 @@ The following **required** functionality is completed:
 
 The following **optional** features are implemented:
 
-- [ ] The site’s customized dashboard contains more content that explains what is interesting about the data 
+- [X] The site’s customized dashboard contains more content that explains what is interesting about the data 
   - e.g., an additional description, graph annotation, suggestion for which filters to use, or an additional page that explains more about the data
-- [ ] The site allows users to toggle between different data visualizations
+- [X] The site allows users to toggle between different data visualizations
   - User should be able to use some mechanism to toggle between displaying and hiding visualizations 
 
   
@@ -40,7 +40,10 @@ The following **additional** features are implemented:
 
 ![Simple Version](AnimeDashSimple.gif)
 
-<!-- Replace this with whatever GIF tool you used! -->
+### Anime Dashboard Completed Version:
+
+![Anime Dash Completed Version](AnimeDashCompleted.gif)
+
 GIF created with ...  
 
 [Kap](https://getkap.co/) for macOS
@@ -48,7 +51,7 @@ GIF created with ...
 
 ## Notes
 
-Describe any challenges encountered while building the app.
+A challenge that I faced was trying to get a large .gif file that I had submitted to delete from my history since it was causing an upload error. Even after I deleted the file, none of my changes were syncing to my Repo. I had to consult with Cursor to help asist with removing the file and help with syncing my recent changes. Unfortunately, Cursor had put .gif files in my .gitnore file. So, whenever I was trying to view my gif on GitHub, I couldn't view my Demo video. I had to remove the .gif from my .gitnore to be able to view my Demos.
 
 ## License
 
