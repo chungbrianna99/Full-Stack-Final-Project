@@ -23,5 +23,3 @@ dist-ssr
 *.sln
 *.sw?
 
-# Large media (GitHub file-size limits)
-*.gif
