@@ -5,6 +5,7 @@ import {
   Outlet,
   Route,
   Routes,
+  generatePath,
   useLocation,
   useNavigate,
   useParams,
@@ -649,6 +650,12 @@ function AnimeDetail() {
   const end = formatDate(a.endDate)
   const nextEp = formatDate(a.nextReleaseAt)
 
+  const detailPath = generatePath('/anime/:id', { id })
+  const directUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${detailPath}`
+      : detailPath
+
   return (
     <>
       <header className="main__header">
@@ -659,6 +666,16 @@ function AnimeDetail() {
         <h1 className="main__title">{title}</h1>
         <p className="main__subtitle">
           Full Kitsu record — synopsis, schedule, and metadata not shown in the table.
+        </p>
+        <p className="detail-permalink">
+          <span className="detail-permalink__label">Direct link to this page</span>
+          <a
+            className="detail-permalink__url"
+            href={directUrl}
+            rel="bookmark"
+          >
+            {directUrl}
+          </a>
         </p>
       </header>
 
