@@ -747,6 +747,14 @@
   margin-bottom: 8px;
 }
 
+.dashboard-charts__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
 .dashboard-charts__heading {
   margin: 0 0 8px;
   font-family: var(--heading);
@@ -764,11 +772,105 @@
   color: rgba(250, 245, 255, 0.72);
 }
 
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-controls__toggle {
+  white-space: nowrap;
+}
+
+.chart-controls__seg {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 4px;
+  background: rgba(8, 6, 22, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 4px;
+}
+
+.chart-controls__seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(250, 245, 255, 0.75);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.chart-controls__seg-btn:hover {
+  color: var(--text-h);
+}
+
+.chart-controls__seg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chart-controls__seg-btn--active {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 114, 182, 0.22) 0%,
+    rgba(124, 58, 237, 0.18) 100%
+  );
+  color: var(--text-h);
+  box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.22);
+}
+
+.insights-panel {
+  padding: 18px 20px;
+  margin: 0 0 18px;
+}
+
+.insights-panel__title {
+  margin: 0 0 10px;
+  font-family: var(--heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-h);
+}
+
+.insights-panel__list {
+  margin: 0;
+  padding-left: 18px;
+  color: rgba(250, 245, 255, 0.78);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.insights-panel__list li + li {
+  margin-top: 10px;
+}
+
+.insights-panel strong {
+  color: var(--text-h);
+}
+
 .dashboard-charts__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   align-items: stretch;
+}
+
+.charts-hidden {
+  margin: 10px 0 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(8, 6, 22, 0.35);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  color: rgba(250, 245, 255, 0.62);
+  font-size: 0.9rem;
 }
 
 .chart-panel {

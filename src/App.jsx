@@ -216,6 +216,8 @@ function Dashboard() {
   const [userCountMinBound, setUserCountMinBound] = useState('')
   const [userCountMaxBound, setUserCountMaxBound] = useState('')
   const [minStarRating, setMinStarRating] = useState(0)
+  const [showCharts, setShowCharts] = useState(true)
+  const [chartView, setChartView] = useState('both')
 
   useEffect(() => {
     if (!location.state?.focusSearch) return
@@ -536,139 +538,202 @@ function Dashboard() {
           id="dashboard-charts"
           aria-label="Data visualizations"
         >
-          <h2 className="dashboard-charts__heading">Stories in the data</h2>
-          <p className="dashboard-charts__lede">
-            Two views of the titles currently in your table — how production status
-            breaks down, and whether higher ratings align with bigger list activity.
-          </p>
-          <div className="dashboard-charts__grid">
-            <article className="glass chart-panel">
-              <div className="chart-panel__head">
-                <h3 className="chart-panel__title">Lifecycle mix</h3>
-                <p className="chart-panel__caption">
-                  Count of series by Kitsu status in your filtered set. Finished
-                  catalog giants often dominate the most-followed slice, while
-                  seasonal runs show up as &ldquo;current.&rdquo;
-                </p>
-              </div>
-              <div className="chart-panel__plot" role="img" aria-label="Bar chart of series count by status">
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart
-                    data={statusMixData}
-                    margin={{ top: 8, right: 12, left: 4, bottom: 4 }}
+          <div className="dashboard-charts__head">
+            <div>
+              <h2 className="dashboard-charts__heading">Stories in the data</h2>
+              <p className="dashboard-charts__lede">
+                Two views of the titles currently in your table — how production status
+                breaks down, and whether higher ratings align with bigger list activity.
+              </p>
+            </div>
+            <div className="chart-controls" aria-label="Chart controls">
+              <button
+                type="button"
+                className="btn btn--ghost chart-controls__toggle"
+                onClick={() => setShowCharts((v) => !v)}
+                aria-expanded={showCharts}
+                aria-controls="chart-panels"
+              >
+                {showCharts ? 'Hide charts' : 'Show charts'}
+              </button>
+              <div className="chart-controls__seg" role="group" aria-label="Choose visualization">
+                {[
+                  ['both', 'Both'],
+                  ['status', 'Status'],
+                  ['scatter', 'Rating vs Users'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`chart-controls__seg-btn${chartView === value ? ' chart-controls__seg-btn--active' : ''}`}
+                    onClick={() => setChartView(value)}
+                    aria-pressed={chartView === value}
+                    disabled={!showCharts}
                   >
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="rgba(255,255,255,0.08)"
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="label"
-                      tick={CHART_AXIS_TICK}
-                      tickLine={false}
-                      axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      tick={CHART_AXIS_TICK}
-                      tickLine={false}
-                      axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
-                      width={36}
-                    />
-                    <Tooltip
-                      {...CHART_TOOLTIP_PROPS}
-                      formatter={(value) => [`${value} series`, 'In view']}
-                      labelFormatter={(label) => `Status: ${label}`}
-                    />
-                    <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48}>
-                      {statusMixData.map((entry) => (
-                        <Cell
-                          key={entry.status}
-                          fill={statusBarColor(entry.status)}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                    {label}
+                  </button>
+                ))}
               </div>
-            </article>
-
-            <article className="glass chart-panel">
-              <div className="chart-panel__head">
-                <h3 className="chart-panel__title">Rating vs. list buzz</h3>
-                <p className="chart-panel__caption">
-                  Each point is one series: horizontal axis is average star score,
-                  vertical axis is how many users added it to a list. A tight
-                  cluster suggests critics and crowds agree; outliers can be cult
-                  hits or controversial blockbusters.
-                </p>
-              </div>
-              {ratingVersusEngagement.length > 0 ? (
-                <div
-                  className="chart-panel__plot"
-                  role="img"
-                  aria-label="Scatter plot of star rating versus user list count"
-                >
-                  <ResponsiveContainer width="100%" height={280}>
-                    <ScatterChart margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.08)"
-                      />
-                      <XAxis
-                        type="number"
-                        dataKey="stars"
-                        name="Rating"
-                        domain={[0, 5]}
-                        tickCount={6}
-                        tick={CHART_AXIS_TICK}
-                        tickLine={false}
-                        axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
-                        label={{
-                          value: 'Avg. stars (out of 5)',
-                          position: 'bottom',
-                          offset: 0,
-                          fill: 'rgba(250, 245, 255, 0.4)',
-                          fontSize: 11,
-                        }}
-                      />
-                      <YAxis
-                        type="number"
-                        dataKey="users"
-                        name="Users"
-                        tickFormatter={formatUsersAxis}
-                        tick={CHART_AXIS_TICK}
-                        tickLine={false}
-                        axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
-                        width={44}
-                        label={{
-                          value: 'List users',
-                          angle: -90,
-                          position: 'insideLeft',
-                          fill: 'rgba(250, 245, 255, 0.4)',
-                          fontSize: 11,
-                        }}
-                      />
-                      <Tooltip
-                        cursor={{ strokeDasharray: '4 4' }}
-                        content={<ChartScatterTooltip />}
-                      />
-                      <Scatter
-                        data={ratingVersusEngagement}
-                        fill="#f472b6"
-                        fillOpacity={0.85}
-                      />
-                    </ScatterChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <p className="chart-panel__empty">
-                  No rows in view have both a community score and user count — widen
-                  your filters to plot this relationship.
-                </p>
-              )}
-            </article>
+            </div>
           </div>
+
+          <article className="glass insights-panel" aria-label="How to read these charts">
+            <h3 className="insights-panel__title">What’s interesting here</h3>
+            <ul className="insights-panel__list">
+              <li>
+                <strong>Popularity isn’t the same as quality.</strong> Use the “Rating vs. list buzz” plot to spot
+                high-rating, low-buzz gems and low-rating, high-buzz blockbusters.
+              </li>
+              <li>
+                <strong>Try a “seasonal snapshot.”</strong> Set <em>Status</em> to <strong>Current</strong> and bump
+                <em> Min rating</em> to <strong>3.5+</strong> to see whether the most-followed in-progress shows are also
+                the most liked.
+              </li>
+              <li>
+                <strong>Compare formats.</strong> Filter by a category you recognize (e.g., action, romance) and watch
+                the status mix shift — finished back-catalog tends to dominate high user counts.
+              </li>
+            </ul>
+          </article>
+
+          {showCharts ? (
+            <div className="dashboard-charts__grid" id="chart-panels">
+              {(chartView === 'both' || chartView === 'status') && (
+                <article className="glass chart-panel">
+                  <div className="chart-panel__head">
+                    <h3 className="chart-panel__title">Lifecycle mix</h3>
+                    <p className="chart-panel__caption">
+                      Count of series by Kitsu status in your filtered set. Finished
+                      catalog giants often dominate the most-followed slice, while
+                      seasonal runs show up as &ldquo;current.&rdquo;
+                    </p>
+                  </div>
+                  <div className="chart-panel__plot" role="img" aria-label="Bar chart of series count by status">
+                    <ResponsiveContainer width="100%" height={280}>
+                      <BarChart
+                        data={statusMixData}
+                        margin={{ top: 8, right: 12, left: 4, bottom: 4 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="rgba(255,255,255,0.08)"
+                          vertical={false}
+                        />
+                        <XAxis
+                          dataKey="label"
+                          tick={CHART_AXIS_TICK}
+                          tickLine={false}
+                          axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={CHART_AXIS_TICK}
+                          tickLine={false}
+                          axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                          width={36}
+                        />
+                        <Tooltip
+                          {...CHART_TOOLTIP_PROPS}
+                          formatter={(value) => [`${value} series`, 'In view']}
+                          labelFormatter={(label) => `Status: ${label}`}
+                        />
+                        <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                          {statusMixData.map((entry) => (
+                            <Cell
+                              key={entry.status}
+                              fill={statusBarColor(entry.status)}
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </article>
+              )}
+
+              {(chartView === 'both' || chartView === 'scatter') && (
+                <article className="glass chart-panel">
+                  <div className="chart-panel__head">
+                    <h3 className="chart-panel__title">Rating vs. list buzz</h3>
+                    <p className="chart-panel__caption">
+                      Each point is one series: horizontal axis is average star score,
+                      vertical axis is how many users added it to a list. A tight
+                      cluster suggests critics and crowds agree; outliers can be cult
+                      hits or controversial blockbusters.
+                    </p>
+                  </div>
+                  {ratingVersusEngagement.length > 0 ? (
+                    <div
+                      className="chart-panel__plot"
+                      role="img"
+                      aria-label="Scatter plot of star rating versus user list count"
+                    >
+                      <ResponsiveContainer width="100%" height={280}>
+                        <ScatterChart margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="rgba(255,255,255,0.08)"
+                          />
+                          <XAxis
+                            type="number"
+                            dataKey="stars"
+                            name="Rating"
+                            domain={[0, 5]}
+                            tickCount={6}
+                            tick={CHART_AXIS_TICK}
+                            tickLine={false}
+                            axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                            label={{
+                              value: 'Avg. stars (out of 5)',
+                              position: 'bottom',
+                              offset: 0,
+                              fill: 'rgba(250, 245, 255, 0.4)',
+                              fontSize: 11,
+                            }}
+                          />
+                          <YAxis
+                            type="number"
+                            dataKey="users"
+                            name="Users"
+                            tickFormatter={formatUsersAxis}
+                            tick={CHART_AXIS_TICK}
+                            tickLine={false}
+                            axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                            width={44}
+                            label={{
+                              value: 'List users',
+                              angle: -90,
+                              position: 'insideLeft',
+                              fill: 'rgba(250, 245, 255, 0.4)',
+                              fontSize: 11,
+                            }}
+                          />
+                          <Tooltip
+                            cursor={{ strokeDasharray: '4 4' }}
+                            content={<ChartScatterTooltip />}
+                          />
+                          <Scatter
+                            data={ratingVersusEngagement}
+                            fill="#f472b6"
+                            fillOpacity={0.85}
+                          />
+                        </ScatterChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="chart-panel__empty">
+                      No rows in view have both a community score and user count — widen
+                      your filters to plot this relationship.
+                    </p>
+                  )}
+                </article>
+              )}
+            </div>
+          ) : (
+            <p className="charts-hidden" role="status">
+              Charts are hidden. Use “Show charts” to bring visualizations back.
+            </p>
+          )}
         </section>
       )}
 
